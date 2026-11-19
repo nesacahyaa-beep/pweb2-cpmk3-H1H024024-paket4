@@ -33,7 +33,7 @@ func InjectViewGlobals() fiber.Handler {
             }
         }
 
-        c.Bind(fiber.Map{
+        c.ViewBind(fiber.Map{
             "CSRFToken":    token,
             "FlashSuccess": flashSuccess,
             "FlashError":   flashError,
