@@ -1,0 +1,63 @@
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="d-flex justify-content-between mb-3 no-print">
+            <a href="/orders" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Kembali
+            </a>
+            <button onclick="window.print()" class="btn btn-dark">
+                <i class="bi bi-printer me-1"></i> Cetak Struk
+            </button>
+        </div>
+
+        <div class="card shadow-sm print-area">
+            <div class="card-body p-4">
+                <div class="text-center border-bottom pb-3 mb-3">
+                    <h4 class="fw-bold mb-1">KANTIN KAMPUS FAKULTAS TEKNIK</h4>
+                    <small class="text-muted">Struk Bukti Pemesanan</small>
+                </div>
+
+                <div class="row small mb-3">
+                    <div class="col-6">
+                        <div><strong>No. Order:</strong> {{ .Order.Kode }}</div>
+                        <div><strong>Pelanggan:</strong> {{ .Order.NamaPelanggan }}</div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <div><strong>Meja:</strong> {{ .Order.Meja }}</div>
+                        <div><strong>Status:</strong> <span class="text-uppercase fw-bold">{{ .Order.Status }}</span></div>
+                    </div>
+                </div>
+
+                <table class="table table-sm border-top border-bottom">
+                    <thead>
+                        <tr>
+                            <th>Menu</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Harga</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .Order.OrderItems }}
+                        <tr>
+                            <td>{{ .Menu.Nama }}</td>
+                            <td class="text-center">{{ .Qty }}</td>
+                            <td class="text-end">{{ rupiah .HargaSatuan }}</td>
+                            <td class="text-end">{{ rupiah .Subtotal }}</td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end fs-6">TOTAL BAYAR</th>
+                            <th class="text-end fs-6">{{ rupiah .Order.Total }}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="text-center small text-muted mt-3">
+                    Terima kasih telah memesan di Kantin Kampus!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

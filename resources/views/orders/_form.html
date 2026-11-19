@@ -1,0 +1,150 @@
+﻿<input type="hidden" name="_csrf" value="{{ .CSRFToken }}">
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">Nama Pelanggan <span class="text-danger">*</span></label>
+        <input type="text" name="nama_pelanggan" value="{{ .Old.NamaPelanggan }}" class="form-control {{ if index .Errors "namapelanggan" }}is-invalid{{ end }}" placeholder="Nama pemesan">
+        {{ with index .Errors "namapelanggan" }}
+            <div class="invalid-feedback">{{ . }}</div>
+        {{ end }}
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <label class="form-label fw-semibold">Nomor Meja <span class="text-danger">*</span></label>
+        <input type="text" name="meja" value="{{ .Old.Meja }}" class="form-control {{ if index .Errors "meja" }}is-invalid{{ end }}" placeholder="Contoh: M-01">
+        {{ with index .Errors "meja" }}
+            <div class="invalid-feedback">{{ . }}</div>
+        {{ end }}
+    </div>
+
+    {{ if .Order }}
+    <div class="col-md-3 mb-3">
+        <label class="form-label fw-semibold">Status</label>
+        <select name="status" class="form-select {{ if index .Errors "status" }}is-invalid{{ end }}">
+            <option value="baru" {{ if eq .Old.Status "baru" }}selected{{ end }}>Baru</option>
+            <option value="diproses" {{ if eq .Old.Status "diproses" }}selected{{ end }}>Diproses</option>
+            <option value="selesai" {{ if eq .Old.Status "selesai" }}selected{{ end }}>Selesai</option>
+            <option value="batal" {{ if eq .Old.Status "batal" }}selected{{ end }}>Batal</option>
+        </select>
+        {{ with index .Errors "status" }}
+            <div class="invalid-feedback">{{ . }}</div>
+        {{ end }}
+    </div>
+    {{ end }}
+</div>
+
+<hr>
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h6 class="fw-bold mb-0">Item Pesanan <span class="text-danger">*</span></h6>
+    <button type="button" id="addItemBtn" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-plus-circle me-1"></i> Tambah Baris Menu
+    </button>
+</div>
+
+{{ with index .Errors "items" }}
+<div class="alert alert-danger py-2 small">{{ . }}</div>
+{{ end }}
+
+<div class="table-responsive mb-3">
+    <table class="table table-bordered align-middle" id="itemsTable">
+        <thead class="table-light">
+            <tr>
+                <th>Menu Tersedia</th>
+                <th width="120">Qty</th>
+                <th width="170">Estimasi Subtotal</th>
+                <th width="60" class="text-center">Hapus</th>
+            </tr>
+        </thead>
+        <tbody id="itemsBody">
+            {{ range $idx, $item := .OldItems }}
+            <tr class="item-row">
+                <td>
+                    <select name="menu_id[]" class="form-select menu-select" required>
+                        <option value="" data-harga="0">-- Pilih Menu --</option>
+                        {{ range $.AvailableMenus }}
+                        <option value="{{ .ID }}" data-harga="{{ .Harga }}" {{ if eq .ID $item.MenuID }}selected{{ end }}>
+                            {{ .Nama }} ({{ .Kategori }}) - {{ rupiah .Harga }}
+                        </option>
+                        {{ end }}
+                    </select>
+                </td>
+                <td>
+                    <input type="number" name="qty[]" value="{{ $item.Qty }}" min="1" class="form-control qty-input" required>
+                </td>
+                <td class="subtotal-cell fw-semibold">Rp 0</td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-row-btn">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </td>
+            </tr>
+            {{ end }}
+        </tbody>
+        <tfoot>
+            <tr class="table-light">
+                <th colspan="2" class="text-end">Estimasi Total:</th>
+                <th colspan="2" id="grandTotalCell" class="text-primary fs-6">Rp 0</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Simpan Pesanan</button>
+    <a href="/orders" class="btn btn-secondary">Batal</a>
+</div>
+
+<script>
+(function() {
+    const tbody = document.getElementById('itemsBody');
+    const addBtn = document.getElementById('addItemBtn');
+    const grandTotalCell = document.getElementById('grandTotalCell');
+
+    function formatRupiah(num) {
+        return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function recalculate() {
+        let total = 0;
+        tbody.querySelectorAll('.item-row').forEach(row => {
+            const select = row.querySelector('.menu-select');
+            const qtyInput = row.querySelector('.qty-input');
+            const subCell = row.querySelector('.subtotal-cell');
+
+            const selectedOpt = select.options[select.selectedIndex];
+            const harga = parseInt(selectedOpt?.getAttribute('data-harga') || '0', 10);
+            const qty = Math.max(0, parseInt(qtyInput.value || '0', 10));
+            const sub = harga * qty;
+
+            subCell.textContent = formatRupiah(sub);
+            total += sub;
+        });
+        grandTotalCell.textContent = formatRupiah(total);
+    }
+
+    addBtn.addEventListener('click', () => {
+        const firstRow = tbody.querySelector('.item-row');
+        const newRow = firstRow.cloneNode(true);
+        newRow.querySelector('.menu-select').value = '';
+        newRow.querySelector('.qty-input').value = 1;
+        newRow.querySelector('.subtotal-cell').textContent = 'Rp 0';
+        tbody.appendChild(newRow);
+        recalculate();
+    });
+
+    tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.remove-row-btn');
+        if (!btn) return;
+        if (tbody.querySelectorAll('.item-row').length > 1) {
+            btn.closest('.item-row').remove();
+            recalculate();
+        } else {
+            alert('Minimal harus ada 1 baris item pesanan.');
+        }
+    });
+
+    tbody.addEventListener('change', recalculate);
+    tbody.addEventListener('input', recalculate);
+    recalculate();
+})();
+</script>

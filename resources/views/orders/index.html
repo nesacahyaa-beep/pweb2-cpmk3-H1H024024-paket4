@@ -1,0 +1,126 @@
+﻿<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Daftar Pesanan Kantin</h3>
+    <a href="/orders/create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i> Buat Pesanan
+    </a>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form action="/orders" method="GET" class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="q" value="{{ .Search }}" class="form-control" placeholder="Cari kode pesanan atau nama pelanggan...">
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">-- Semua Status --</option>
+                    <option value="baru" {{ if eq .Status "baru" }}selected{{ end }}>Baru</option>
+                    <option value="diproses" {{ if eq .Status "diproses" }}selected{{ end }}>Diproses</option>
+                    <option value="selesai" {{ if eq .Status "selesai" }}selected{{ end }}>Selesai</option>
+                    <option value="batal" {{ if eq .Status "batal" }}selected{{ end }}>Batal</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-dark w-100">
+                    <i class="bi bi-search me-1"></i> Filter
+                </button>
+                <a href="/orders" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Kode</th>
+                    <th>Pelanggan</th>
+                    <th>Meja</th>
+                    <th>Item</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ range .Orders }}
+                <tr>
+                    <td class="fw-semibold">{{ .Kode }}</td>
+                    <td>{{ .NamaPelanggan }}</td>
+                    <td><span class="badge bg-secondary">{{ .Meja }}</span></td>
+                    <td>{{ len .OrderItems }} item</td>
+                    <td class="fw-semibold">{{ rupiah .Total }}</td>
+                    <td>
+                        {{ if eq .Status "baru" }}
+                            <span class="badge bg-primary">Baru</span>
+                        {{ else if eq .Status "diproses" }}
+                            <span class="badge bg-warning text-dark">Diproses</span>
+                        {{ else if eq .Status "selesai" }}
+                            <span class="badge bg-success">Selesai</span>
+                        {{ else }}
+                            <span class="badge bg-danger">Batal</span>
+                        {{ end }}
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            {{ if eq .Status "baru" }}
+                            <form action="/orders/{{ .ID }}/status" method="POST" class="d-inline">
+                                <input type="hidden" name="_csrf" value="{{ $.CSRFToken }}">
+                                <input type="hidden" name="_method" value="PATCH">
+                                <input type="hidden" name="status" value="diproses">
+                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Proses Pesanan">
+                                    <i class="bi bi-arrow-right-circle"></i> Proses
+                                </button>
+                            </form>
+                            {{ else if eq .Status "diproses" }}
+                            <form action="/orders/{{ .ID }}/status" method="POST" class="d-inline">
+                                <input type="hidden" name="_csrf" value="{{ $.CSRFToken }}">
+                                <input type="hidden" name="_method" value="PATCH">
+                                <input type="hidden" name="status" value="selesai">
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Selesaikan Pesanan">
+                                    <i class="bi bi-check-circle"></i> Selesai
+                                </button>
+                            </form>
+                            {{ end }}
+
+                            <a href="/orders/{{ .ID }}" class="btn btn-sm btn-info text-white" title="Detail & Struk">
+                                <i class="bi bi-receipt"></i>
+                            </a>
+                            <a href="/orders/{{ .ID }}/edit" class="btn btn-sm btn-warning" title="Edit">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <form action="/orders/{{ .ID }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus pesanan {{ .Kode }}?')">
+                                <input type="hidden" name="_csrf" value="{{ $.CSRFToken }}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Hapus">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {{ else }}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">Belum ada data pesanan.</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{{ if and .Pagination (gt .Pagination.TotalPages 1) }}
+<nav class="mt-3 d-flex justify-content-between align-items-center">
+    <small class="text-muted">Halaman {{ .Pagination.Page }} dari {{ .Pagination.TotalPages }}</small>
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item {{ if not .Pagination.HasPrev }}disabled{{ end }}">
+            <a class="page-link" href="/orders?page={{ sub .Pagination.Page 1 }}&q={{ .Search }}&status={{ .Status }}">Sebelumnya</a>
+        </li>
+        <li class="page-item {{ if not .Pagination.HasNext }}disabled{{ end }}">
+            <a class="page-link" href="/orders?page={{ add .Pagination.Page 1 }}&q={{ .Search }}&status={{ .Status }}">Berikutnya</a>
+        </li>
+    </ul>
+</nav>
+{{ end }}
