@@ -1,0 +1,9 @@
+﻿.env
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+pweb2-cpmk3-*
+public/uploads/*
+!public/uploads/.gitkeep
