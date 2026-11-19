@@ -1,0 +1,12 @@
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Tambah Menu Baru</div>
+            <div class="card-body">
+                <form action="/menus" method="POST" enctype="multipart/form-data">
+                    {{ template "menus/_form" . }}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,61 @@
+<input type="hidden" name="_csrf" value="{{ .CSRFToken }}">
+
+<div class="mb-3">
+    <label class="form-label fw-semibold">Nama Menu <span class="text-danger">*</span></label>
+    <input type="text" name="nama" value="{{ .Old.Nama }}" class="form-control {{ if index .Errors "nama" }}is-invalid{{ end }}" placeholder="Contoh: Nasi Goreng Spesial">
+    {{ with index .Errors "nama" }}<div class="invalid-feedback">{{ . }}</div>{{ end }}
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
+        <select name="kategori" class="form-select {{ if index .Errors "kategori" }}is-invalid{{ end }}">
+            <option value="">-- Pilih Kategori --</option>
+            <option value="makanan" {{ if eq .Old.Kategori "makanan" }}selected{{ end }}>Makanan</option>
+            <option value="minuman" {{ if eq .Old.Kategori "minuman" }}selected{{ end }}>Minuman</option>
+            <option value="snack" {{ if eq .Old.Kategori "snack" }}selected{{ end }}>Snack</option>
+        </select>
+        {{ with index .Errors "kategori" }}<div class="invalid-feedback">{{ . }}</div>{{ end }}
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">Harga (Rp) <span class="text-danger">*</span></label>
+        <input type="number" name="harga" value="{{ .Old.Harga }}" min="0" class="form-control {{ if index .Errors "harga" }}is-invalid{{ end }}">
+        {{ with index .Errors "harga" }}<div class="invalid-feedback">{{ . }}</div>{{ end }}
+    </div>
+</div>
+
+<div class="mb-3 form-check">
+    <input type="checkbox" name="tersedia" value="1" id="tersediaCheck" class="form-check-input" {{ if eq .Old.Tersedia "1" }}checked{{ end }}>
+    <label class="form-check-label" for="tersediaCheck">Menu Tersedia (dapat dipilih saat pemesanan)</label>
+</div>
+
+<div class="mb-3">
+    <label class="form-label fw-semibold">Foto Menu (JPG/PNG, Maks. 1 MB)</label>
+    <input type="file" name="foto" id="fotoInput" accept=".jpg,.jpeg,.png" class="form-control {{ if index .Errors "foto" }}is-invalid{{ end }}">
+    {{ with index .Errors "foto" }}<div class="invalid-feedback">{{ . }}</div>{{ end }}
+
+    <div class="mt-2">
+        {{ if and .Menu .Menu.Foto }}
+            <img id="fotoPreview" src="/public/uploads/{{ deref .Menu.Foto }}" alt="Preview Foto" class="img-thumbnail" style="max-height: 160px;">
+        {{ else }}
+            <img id="fotoPreview" src="" alt="Preview Foto" class="img-thumbnail d-none" style="max-height: 160px;">
+        {{ end }}
+    </div>
+</div>
+
+<div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Simpan</button>
+    <a href="/menus" class="btn btn-secondary">Batal</a>
+</div>
+
+<script>
+document.getElementById('fotoInput')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('fotoPreview');
+    if (file && preview) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('d-none');
+    }
+});
+</script>
